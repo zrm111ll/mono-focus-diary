@@ -1,0 +1,14 @@
+local.properties
+.gradle/
+.kotlin/
+build/
+*/build/
+android-native/app/build/
+.idea/
+*.iml
+*.apk
+*.aab
+*.idsig
+*.keystore
+*.jks
+.DS_Store
