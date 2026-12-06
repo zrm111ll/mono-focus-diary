@@ -1,10 +1,13 @@
 /* =========================================================
-   MONO · 专注与日记
+   MONO · Focus & Diary
    Offline-First Monochrome Focus Tracker & Journal Engine
+   Multi-language: zh-CN, zh-TW, en, ja, ko
    ========================================================= */
 
 (function () {
   'use strict';
+
+  const I18N = window.MONO_I18N;
 
   const STORAGE_KEYS = {
     FOCUS: 'mono_focus_sessions_v1',
@@ -15,16 +18,7 @@
   };
 
   const DEFAULT_TAGS = ['工作', '学习', '阅读', '写作', '运动', '其他'];
-  const MOODS = [
-    { id: 'sunny', label: '○ 晴朗' },
-    { id: 'cloudy', label: '◐ 多云' },
-    { id: 'rain', label: '● 雨天' },
-    { id: 'calm', label: '✦ 平静' },
-    { id: 'focused', label: '◆ 充实' },
-    { id: 'thinking', label: '▲ 思考' }
-  ];
-  const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  const WEEKDAYS_SHORT = ['日', '一', '二', '三', '四', '五', '六'];
+  const MOOD_IDS = ['sunny', 'cloudy', 'rain', 'calm', 'focused', 'thinking'];
 
   // ==================== Date & Formatting Helpers ====================
   function toLocalDateStr(date) {
@@ -54,10 +48,6 @@
 
   function formatDisplayDate(dateStr) {
     return dateStr.replace(/-/g, '.');
-  }
-
-  function getWeekdayLabel(dateStr) {
-    return WEEKDAYS[parseLocalDate(dateStr).getDay()];
   }
 
   function formatDuration(minutes) {
@@ -127,7 +117,7 @@
     return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
   }
 
-  // ==================== Storage & Seed Data ====================
+  // ==================== App State ====================
   const state = {
     activeTab: 'focus',
     selectedDate: toLocalDateStr(new Date()),
@@ -142,6 +132,7 @@
     summaryFocusView: 'chrono', // 'chrono' | 'grouped'
     tagTargetContext: 'timer',
     theme: 'light',
+    lang: I18N.detectDefaultLang(),
     sessions: [],
     journals: [],
     tags: [...DEFAULT_TAGS],
@@ -156,11 +147,33 @@
     }
   };
 
+  function t(key, params) {
+    return I18N.t(state.lang, key, params);
+  }
+
+  function displayTag(rawTag) {
+    return I18N.displayTag(state.lang, rawTag);
+  }
+
+  function getWeekdayLabel(dateStr) {
+    const weekdays = t('weekdays');
+    return weekdays[parseLocalDate(dateStr).getDay()];
+  }
+
+  function getMoodLabel(moodId) {
+    const id = MOOD_IDS.includes(moodId) ? moodId : 'calm';
+    return t(`mood_${id}`);
+  }
+
+  // ==================== Storage & Seed Data ====================
   function loadStorage() {
     try {
       const settings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}');
       if (settings.theme === 'dark' || settings.theme === 'light') {
         state.theme = settings.theme;
+      }
+      if (settings.lang) {
+        state.lang = I18N.resolveLang(settings.lang);
       }
       const savedTags = JSON.parse(localStorage.getItem(STORAGE_KEYS.TAGS) || 'null');
       if (Array.isArray(savedTags) && savedTags.length > 0) {
@@ -196,87 +209,138 @@
   }
 
   function saveSettings() {
-    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify({ theme: state.theme }));
+    localStorage.setItem(
+      STORAGE_KEYS.SETTINGS,
+      JSON.stringify({ theme: state.theme, lang: state.lang })
+    );
   }
 
   function seedDemoData() {
     const today = toLocalDateStr(new Date());
-    const dMinus1 = shiftDateStr(today, -1);
-    const dMinus2 = shiftDateStr(today, -2);
-    const dMinus3 = shiftDateStr(today, -3);
-    const dMinus5 = shiftDateStr(today, -5);
-    const dMinus8 = shiftDateStr(today, -8);
-    const dMinus12 = shiftDateStr(today, -12);
-
-    state.sessions = [
-      { id: uid(), date: today, startTime: '09:15', duration: 45, title: '阅读《设计心理学》第3章', tag: '阅读', note: '整理了心智模型笔记' },
-      { id: uid(), date: today, startTime: '14:00', duration: 60, title: '整理周报与工作任务清单', tag: '工作', note: '' },
-      { id: uid(), date: dMinus1, startTime: '10:00', duration: 50, title: '英语词汇与听力练习', tag: '学习', note: 'Unit 7 复习' },
-      { id: uid(), date: dMinus1, startTime: '20:30', duration: 35, title: '核心训练与拉伸', tag: '运动', note: '' },
-      { id: uid(), date: dMinus2, startTime: '09:30', duration: 90, title: '原型界面草图与排版优化', tag: '工作', note: '确定极简黑白规范' },
-      { id: uid(), date: dMinus2, startTime: '21:00', duration: 40, title: '撰写月度复盘提纲', tag: '写作', note: '' },
-      { id: uid(), date: dMinus3, startTime: '15:00', duration: 45, title: '数据结构与算法练习', tag: '学习', note: '完成 3 道二叉树题目' },
-      { id: uid(), date: dMinus5, startTime: '08:30', duration: 30, title: '晨间慢跑 5km', tag: '运动', note: '' },
-      { id: uid(), date: dMinus5, startTime: '19:30', duration: 60, title: '阅读《极简主义》', tag: '阅读', note: '' },
-      { id: uid(), date: dMinus8, startTime: '10:15', duration: 75, title: '梳理季度项目架构文档', tag: '工作', note: '' },
-      { id: uid(), date: dMinus12, startTime: '16:00', duration: 50, title: '日语语法梳理', tag: '学习', note: '' }
+    const dates = [
+      today,
+      shiftDateStr(today, -1),
+      shiftDateStr(today, -2),
+      shiftDateStr(today, -3),
+      shiftDateStr(today, -5),
+      shiftDateStr(today, -8),
+      shiftDateStr(today, -12)
     ];
-
-    state.journals = [
-      {
-        id: uid(),
-        date: today,
-        time: '15:30',
-        mood: 'focused',
-        title: '保持简单与克制',
-        content: '今天尝试减少信息干扰，专注完成了读书和任务整理。黑白极简的记录方式让人把注意力真正放回到“做了什么”本身，而不是追求花哨的功能。'
-      },
-      {
-        id: uid(),
-        date: dMinus1,
-        time: '22:10',
-        mood: 'calm',
-        title: '规律的夜晚',
-        content: '晚上运动完洗了个热水澡，睡前复习了一小时英语。状态平稳，明天继续按计划推进。'
-      },
-      {
-        id: uid(),
-        date: dMinus2,
-        time: '22:00',
-        mood: 'thinking',
-        title: '关于少即是多',
-        content: '把手头的待办清单删掉了一半不重要的事项，只保留最核心的三件事，效率反而提升了很多。'
-      },
-      {
-        id: uid(),
-        date: dMinus5,
-        time: '21:15',
-        mood: 'sunny',
-        title: '久违的晨跑',
-        content: '早晨空气很清冽，跑完 5 公里整个人都清醒了，晚上顺利读完了半本书。'
-      },
-      {
-        id: uid(),
-        date: dMinus8,
-        time: '20:40',
-        mood: 'cloudy',
-        title: '项目复盘记录',
-        content: '文档终于收敛完成，接下来一周可以把重点放在落地执行和细节打磨上。'
-      }
-    ];
+    const demo = I18N.getDemoData(state.lang, dates);
+    state.sessions = demo.sessions.map((item) => ({ id: uid(), ...item }));
+    state.journals = demo.journals.map((item) => ({ id: uid(), ...item }));
 
     localStorage.setItem(STORAGE_KEYS.SEEDED, '1');
     saveSessions();
     saveJournals();
   }
 
-  // ==================== Theme & Toast ====================
+  // ==================== Theme, Language & Toast ====================
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
     const glyph = document.getElementById('theme-glyph');
     if (glyph) glyph.textContent = state.theme === 'dark' ? '○' : '●';
     if (window.MonoAndroidBridge && window.MonoAndroidBridge.setThemeMode) {
       window.MonoAndroidBridge.setThemeMode(state.theme);
+    }
+  }
+
+  function renderLanguageSelectors() {
+    const currentLangObj =
+      I18N.LANGUAGES.find((l) => l.code === state.lang) || I18N.LANGUAGES[0];
+    const btnLang = document.getElementById('btn-lang');
+    if (btnLang) btnLang.textContent = currentLangObj.short;
+
+    const modalList = document.getElementById('lang-option-list');
+    if (modalList) {
+      modalList.innerHTML = I18N.LANGUAGES.map((l) => {
+        const active = l.code === state.lang ? 'active' : '';
+        return `
+          <button type="button" class="lang-option-btn ${active}" data-select-lang="${l.code}">
+            <span>${escapeHtml(l.name)}</span>
+            <span class="lang-option-short mono-num">${escapeHtml(l.short)}</span>
+          </button>
+        `;
+      }).join('');
+      modalList.querySelectorAll('[data-select-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setLanguage(btn.dataset.selectLang, true);
+          document.getElementById('lang-modal').classList.add('hidden');
+        });
+      });
+    }
+
+    const dataPills = document.getElementById('data-lang-pills');
+    if (dataPills) {
+      dataPills.innerHTML = I18N.LANGUAGES.map((l) => {
+        const active = l.code === state.lang ? 'active' : '';
+        return `<button type="button" class="pill-btn ${active}" data-select-lang="${l.code}">${escapeHtml(l.short)}</button>`;
+      }).join('');
+      dataPills.querySelectorAll('[data-select-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => setLanguage(btn.dataset.selectLang, true));
+      });
+    }
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = state.lang;
+    document.title = t('appTitle');
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      el.setAttribute('placeholder', t(el.dataset.i18nPlaceholder));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      el.setAttribute('title', t(el.dataset.i18nTitle));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria));
+    });
+
+    // Preserve dynamic edit titles if currently editing
+    if (state.editingFocusId) {
+      document.getElementById('manual-form-title').textContent = t('manualEditTitle');
+      document.getElementById('btn-manual-save').textContent = t('updateManualBtn');
+    }
+    if (state.editingJournalId) {
+      document.getElementById('journal-editor-title').textContent = t('journalEditTitle');
+      document.getElementById('btn-journal-save').textContent = t('updateJournalBtn');
+    }
+
+    const contentVal = document.getElementById('journal-content-input').value;
+    document.getElementById('journal-word-count').textContent = t('wordCountUnit', {
+      count: countWords(contentVal)
+    });
+
+    if (window.MonoAndroidBridge && window.MonoAndroidBridge.setLanguage) {
+      window.MonoAndroidBridge.setLanguage(state.lang);
+    }
+
+    renderLanguageSelectors();
+    renderDateBars();
+    renderTagSelectors();
+    renderMoodSelector();
+    renderTimerUI();
+    renderFocusDayList();
+    renderJournalDayList();
+    if (state.activeTab === 'summary') {
+      renderSummary();
+    }
+    if (!document.getElementById('data-modal').classList.contains('hidden')) {
+      updateDataModalStats();
+    }
+  }
+
+  function setLanguage(langCode, notify) {
+    const resolved = I18N.resolveLang(langCode);
+    if (state.lang === resolved) return;
+    state.lang = resolved;
+    saveSettings();
+    applyLanguage();
+    if (notify) {
+      showToast(t('toastLangChanged'));
     }
   }
 
@@ -342,7 +406,7 @@
       container.innerHTML = state.tags
         .map((tag) => {
           const active = tag === selectedTag ? 'active' : '';
-          return `<button type="button" class="tag-pill ${active}" data-tag="${escapeHtml(tag)}">#${escapeHtml(tag)}</button>`;
+          return `<button type="button" class="tag-pill ${active}" data-tag="${escapeHtml(tag)}">#${escapeHtml(displayTag(tag))}</button>`;
         })
         .join('');
       container.querySelectorAll('.tag-pill').forEach((btn) => {
@@ -363,9 +427,9 @@
 
   function renderMoodSelector() {
     const container = document.getElementById('journal-mood-list');
-    container.innerHTML = MOODS.map((m) => {
-      const active = m.id === state.selectedMood ? 'active' : '';
-      return `<button type="button" class="mood-pill ${active}" data-mood="${m.id}">${m.label}</button>`;
+    container.innerHTML = MOOD_IDS.map((id) => {
+      const active = id === state.selectedMood ? 'active' : '';
+      return `<button type="button" class="mood-pill ${active}" data-mood="${id}">${escapeHtml(getMoodLabel(id))}</button>`;
     }).join('');
     container.querySelectorAll('.mood-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -377,63 +441,67 @@
 
   // ==================== Focus Timer Engine (Delta Timestamp) ====================
   function getCurrentElapsedMs() {
-    const t = state.timer;
-    if (t.status === 'running' && t.startTimestamp !== null) {
-      return t.accumulatedMs + (Date.now() - t.startTimestamp);
+    const timer = state.timer;
+    if (timer.status === 'running' && timer.startTimestamp !== null) {
+      return timer.accumulatedMs + (Date.now() - timer.startTimestamp);
     }
-    return t.accumulatedMs;
+    return timer.accumulatedMs;
   }
 
   function renderTimerUI() {
-    const t = state.timer;
+    const timer = state.timer;
     const elapsedMs = getCurrentElapsedMs();
-    const targetMs = t.targetMinutes * 60 * 1000;
+    const targetMs = timer.targetMinutes * 60 * 1000;
 
     const displayEl = document.getElementById('timer-display');
     const progressEl = document.getElementById('timer-progress-fill');
     const statusBadge = document.getElementById('timer-status-label');
 
-    if (t.kind === 'countdown') {
+    if (timer.kind === 'countdown') {
       const remainingMs = Math.max(0, targetMs - elapsedMs);
       displayEl.textContent = formatClock(Math.ceil(remainingMs / 1000));
       const pct = targetMs > 0 ? Math.min(100, (elapsedMs / targetMs) * 100) : 0;
       progressEl.style.width = `${pct.toFixed(1)}%`;
     } else {
       displayEl.textContent = formatClock(Math.floor(elapsedMs / 1000));
-      const cyclePct = ((elapsedMs / 1000) % 60) / 60 * 100;
-      progressEl.style.width = t.status === 'idle' ? '0%' : `${cyclePct.toFixed(1)}%`;
+      const cyclePct = (((elapsedMs / 1000) % 60) / 60) * 100;
+      progressEl.style.width = timer.status === 'idle' ? '0%' : `${cyclePct.toFixed(1)}%`;
     }
 
     statusBadge.textContent =
-      t.status === 'running' ? 'RUNNING' : t.status === 'paused' ? 'PAUSED' : 'READY';
+      timer.status === 'running'
+        ? t('statusRunning')
+        : timer.status === 'paused'
+          ? t('statusPaused')
+          : t('statusReady');
 
     const btnStart = document.getElementById('btn-timer-start');
     const btnPause = document.getElementById('btn-timer-pause');
     const btnFinish = document.getElementById('btn-timer-finish');
 
-    if (t.status === 'idle') {
+    if (timer.status === 'idle') {
       btnStart.classList.remove('hidden');
-      btnStart.textContent = '开始专注';
+      btnStart.textContent = t('startFocus');
       btnPause.classList.add('hidden');
       btnFinish.classList.add('hidden');
-    } else if (t.status === 'running') {
+    } else if (timer.status === 'running') {
       btnStart.classList.add('hidden');
       btnPause.classList.remove('hidden');
-      btnPause.textContent = '暂停';
+      btnPause.textContent = t('pauseFocus');
       btnFinish.classList.remove('hidden');
     } else {
       btnStart.classList.remove('hidden');
-      btnStart.textContent = '继续';
+      btnStart.textContent = t('resumeFocus');
       btnPause.classList.add('hidden');
       btnFinish.classList.remove('hidden');
     }
   }
 
   function tickTimer() {
-    const t = state.timer;
-    if (t.status !== 'running') return;
+    const timer = state.timer;
+    if (timer.status !== 'running') return;
     const elapsedMs = getCurrentElapsedMs();
-    if (t.kind === 'countdown' && elapsedMs >= t.targetMinutes * 60 * 1000) {
+    if (timer.kind === 'countdown' && elapsedMs >= timer.targetMinutes * 60 * 1000) {
       completeTimerSession(true);
       return;
     }
@@ -441,55 +509,55 @@
   }
 
   function startTimer() {
-    const t = state.timer;
-    if (t.status === 'running') return;
-    if (t.status === 'idle') {
-      t.sessionStartTime = formatHHMM(new Date());
-      t.accumulatedMs = 0;
+    const timer = state.timer;
+    if (timer.status === 'running') return;
+    if (timer.status === 'idle') {
+      timer.sessionStartTime = formatHHMM(new Date());
+      timer.accumulatedMs = 0;
     }
-    t.startTimestamp = Date.now();
-    t.status = 'running';
-    clearInterval(t.intervalId);
-    t.intervalId = setInterval(tickTimer, 200);
+    timer.startTimestamp = Date.now();
+    timer.status = 'running';
+    clearInterval(timer.intervalId);
+    timer.intervalId = setInterval(tickTimer, 200);
     renderTimerUI();
   }
 
   function pauseTimer() {
-    const t = state.timer;
-    if (t.status !== 'running') return;
-    t.accumulatedMs += Date.now() - t.startTimestamp;
-    t.startTimestamp = null;
-    t.status = 'paused';
-    clearInterval(t.intervalId);
+    const timer = state.timer;
+    if (timer.status !== 'running') return;
+    timer.accumulatedMs += Date.now() - timer.startTimestamp;
+    timer.startTimestamp = null;
+    timer.status = 'paused';
+    clearInterval(timer.intervalId);
     renderTimerUI();
   }
 
   function resetTimer() {
-    const t = state.timer;
-    clearInterval(t.intervalId);
-    t.intervalId = null;
-    t.status = 'idle';
-    t.startTimestamp = null;
-    t.accumulatedMs = 0;
-    t.sessionStartTime = null;
+    const timer = state.timer;
+    clearInterval(timer.intervalId);
+    timer.intervalId = null;
+    timer.status = 'idle';
+    timer.startTimestamp = null;
+    timer.accumulatedMs = 0;
+    timer.sessionStartTime = null;
     renderTimerUI();
   }
 
   function completeTimerSession(autoCompleted) {
-    const t = state.timer;
+    const timer = state.timer;
     const elapsedMs = getCurrentElapsedMs();
-    clearInterval(t.intervalId);
-    t.intervalId = null;
+    clearInterval(timer.intervalId);
+    timer.intervalId = null;
 
     let minutes = autoCompleted
-      ? t.targetMinutes
+      ? timer.targetMinutes
       : Math.round(elapsedMs / 60000);
 
     if (!autoCompleted && elapsedMs < 30000) {
-      if (!confirm('当前专注不足 1 分钟，是否按 1 分钟记录？')) {
-        t.status = 'paused';
-        t.accumulatedMs = elapsedMs;
-        t.startTimestamp = null;
+      if (!confirm(t('confirmUnderOneMin'))) {
+        timer.status = 'paused';
+        timer.accumulatedMs = elapsedMs;
+        timer.startTimestamp = null;
         renderTimerUI();
         return;
       }
@@ -499,13 +567,15 @@
     }
 
     const titleInput = document.getElementById('timer-task-input');
-    const title = titleInput.value.trim() || `${state.timerSelectedTag}专注`;
+    const title =
+      titleInput.value.trim() ||
+      t('defaultFocusTitle', { tag: displayTag(state.timerSelectedTag) });
     const recordDate = toLocalDateStr(new Date());
 
     state.sessions.push({
       id: uid(),
       date: recordDate,
-      startTime: t.sessionStartTime || formatHHMM(new Date()),
+      startTime: timer.sessionStartTime || formatHHMM(new Date()),
       duration: minutes,
       title,
       tag: state.timerSelectedTag,
@@ -520,7 +590,11 @@
     } else {
       renderFocusDayList();
     }
-    showToast(autoCompleted ? `倒计时结束，已记录 ${minutes} 分钟` : `已记录专注 ${minutes} 分钟`);
+    showToast(
+      autoCompleted
+        ? t('toastAutoCompleted', { min: minutes })
+        : t('toastManualCompleted', { min: minutes })
+    );
   }
 
   // ==================== Focus View & Manual Entry ====================
@@ -539,10 +613,13 @@
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
 
     const totalMin = daySessions.reduce((acc, s) => acc + s.duration, 0);
-    metaEl.textContent = `${formatDuration(totalMin)} · ${daySessions.length}次`;
+    metaEl.textContent = t('dayFocusMeta', {
+      dur: formatDuration(totalMin),
+      count: daySessions.length
+    });
 
     if (daySessions.length === 0) {
-      listEl.innerHTML = '<div class="empty-box">当天暂无专注记录 · 开始计时或手动补录一笔</div>';
+      listEl.innerHTML = `<div class="empty-box">${escapeHtml(t('emptyDayFocus'))}</div>`;
       return;
     }
 
@@ -555,7 +632,7 @@
             <div class="log-item-main">
               <div class="log-item-top">
                 <span class="log-time mono-num">${escapeHtml(s.startTime)} - ${endTime}</span>
-                <span class="log-tag">#${escapeHtml(s.tag)}</span>
+                <span class="log-tag">#${escapeHtml(displayTag(s.tag))}</span>
               </div>
               <div class="log-title">${escapeHtml(s.title)}</div>
               ${noteHtml}
@@ -563,8 +640,8 @@
             <div class="log-item-right">
               <span class="log-duration mono-num">${formatDuration(s.duration)}</span>
               <div class="item-actions">
-                <button type="button" class="mini-btn" data-edit-focus="${s.id}">编辑</button>
-                <button type="button" class="mini-btn" data-del-focus="${s.id}">删除</button>
+                <button type="button" class="mini-btn" data-edit-focus="${s.id}">${escapeHtml(t('editBtn'))}</button>
+                <button type="button" class="mini-btn" data-del-focus="${s.id}">${escapeHtml(t('deleteBtn'))}</button>
               </div>
             </div>
           </div>
@@ -594,7 +671,7 @@
     if (!item) return;
     state.editingFocusId = id;
     switchFocusMode('manual');
-    document.getElementById('manual-form-title').textContent = '编辑专注记录';
+    document.getElementById('manual-form-title').textContent = t('manualEditTitle');
     document.getElementById('btn-manual-cancel-edit').classList.remove('hidden');
     document.getElementById('manual-task-input').value = item.title;
     document.getElementById('manual-start-time').value = item.startTime;
@@ -606,17 +683,17 @@
     }
     state.manualSelectedTag = item.tag;
     renderTagSelectors();
-    document.getElementById('btn-manual-save').textContent = '更新专注记录';
+    document.getElementById('btn-manual-save').textContent = t('updateManualBtn');
   }
 
   function cancelEditFocus() {
     state.editingFocusId = null;
-    document.getElementById('manual-form-title').textContent = '手动补录专注';
+    document.getElementById('manual-form-title').textContent = t('manualFormTitle');
     document.getElementById('btn-manual-cancel-edit').classList.add('hidden');
     document.getElementById('manual-task-input').value = '';
     document.getElementById('manual-note-input').value = '';
     document.getElementById('manual-duration').value = '45';
-    document.getElementById('btn-manual-save').textContent = '保存专注记录';
+    document.getElementById('btn-manual-save').textContent = t('saveManualBtn');
   }
 
   function saveManualFocus() {
@@ -626,11 +703,11 @@
     const note = document.getElementById('manual-note-input').value.trim();
 
     if (!title) {
-      showToast('请输入专注事项名称');
+      showToast(t('toastEnterTask'));
       return;
     }
     if (!duration || duration < 1 || duration > 1440) {
-      showToast('请输入 1 - 1440 之间的有效分钟数');
+      showToast(t('toastInvalidDuration'));
       return;
     }
 
@@ -647,7 +724,7 @@
         };
       }
       cancelEditFocus();
-      showToast('专注记录已更新');
+      showToast(t('toastFocusUpdated'));
     } else {
       state.sessions.push({
         id: uid(),
@@ -660,19 +737,19 @@
       });
       document.getElementById('manual-task-input').value = '';
       document.getElementById('manual-note-input').value = '';
-      showToast(`已补录 ${formatDuration(duration)} 专注`);
+      showToast(t('toastFocusSaved', { dur: formatDuration(duration) }));
     }
     saveSessions();
     renderFocusDayList();
   }
 
   function deleteFocus(id) {
-    if (!confirm('确认删除这条专注记录？')) return;
+    if (!confirm(t('confirmDeleteFocus'))) return;
     state.sessions = state.sessions.filter((s) => s.id !== id);
     if (state.editingFocusId === id) cancelEditFocus();
     saveSessions();
     renderFocusDayList();
-    showToast('已删除');
+    showToast(t('toastDeleted'));
   }
 
   // ==================== Journal View & CRUD ====================
@@ -689,34 +766,33 @@
       .filter((j) => j.date === state.selectedDate)
       .sort((a, b) => b.time.localeCompare(a.time));
 
-    metaEl.textContent = `${entries.length} 篇`;
+    metaEl.textContent = t('entryCountUnit', { count: entries.length });
 
     if (entries.length === 0) {
-      listEl.innerHTML = '<div class="empty-box">当天暂无日记 · 写下今天的记录吧</div>';
+      listEl.innerHTML = `<div class="empty-box">${escapeHtml(t('emptyDayJournal'))}</div>`;
       return;
     }
 
     listEl.innerHTML = entries
       .map((j) => {
-        const moodObj = MOODS.find((m) => m.id === j.mood) || MOODS[3];
         const titleHtml = j.title ? `<div class="journal-title">${escapeHtml(j.title)}</div>` : '';
         return `
           <article class="journal-card">
             <div class="journal-card-head">
               <div class="journal-meta-left">
                 <span class="mono-num">${escapeHtml(j.time)}</span>
-                <span>${moodObj.label}</span>
+                <span>${escapeHtml(getMoodLabel(j.mood))}</span>
               </div>
               <div class="item-actions">
-                <button type="button" class="mini-btn" data-edit-journal="${j.id}">编辑</button>
-                <button type="button" class="mini-btn" data-del-journal="${j.id}">删除</button>
+                <button type="button" class="mini-btn" data-edit-journal="${j.id}">${escapeHtml(t('editBtn'))}</button>
+                <button type="button" class="mini-btn" data-del-journal="${j.id}">${escapeHtml(t('deleteBtn'))}</button>
               </div>
             </div>
             ${titleHtml}
             <div class="journal-body">${escapeHtml(j.content)}</div>
             <div class="journal-foot mono-num">
               <span>${formatDisplayDate(j.date)}</span>
-              <span>${countWords(j.content)} 字</span>
+              <span>${escapeHtml(t('wordCountUnit', { count: countWords(j.content) }))}</span>
             </div>
           </article>
         `;
@@ -736,7 +812,7 @@
     const content = document.getElementById('journal-content-input').value.trim();
 
     if (!content) {
-      showToast('日记正文不能为空');
+      showToast(t('toastEmptyJournal'));
       return;
     }
 
@@ -751,7 +827,7 @@
         };
       }
       cancelEditJournal();
-      showToast('日记已更新');
+      showToast(t('toastJournalUpdated'));
     } else {
       state.journals.push({
         id: uid(),
@@ -763,8 +839,8 @@
       });
       document.getElementById('journal-title-input').value = '';
       document.getElementById('journal-content-input').value = '';
-      document.getElementById('journal-word-count').textContent = '0 字';
-      showToast('日记已保存');
+      document.getElementById('journal-word-count').textContent = t('wordCountUnit', { count: 0 });
+      showToast(t('toastJournalSaved'));
     }
 
     saveJournals();
@@ -777,32 +853,34 @@
     state.editingJournalId = id;
     state.selectedMood = entry.mood || 'calm';
     renderMoodSelector();
-    document.getElementById('journal-editor-title').textContent = '编辑日记';
+    document.getElementById('journal-editor-title').textContent = t('journalEditTitle');
     document.getElementById('btn-journal-cancel-edit').classList.remove('hidden');
     document.getElementById('journal-title-input').value = entry.title || '';
     document.getElementById('journal-content-input').value = entry.content;
-    document.getElementById('journal-word-count').textContent = `${countWords(entry.content)} 字`;
-    document.getElementById('btn-journal-save').textContent = '更新日记';
+    document.getElementById('journal-word-count').textContent = t('wordCountUnit', {
+      count: countWords(entry.content)
+    });
+    document.getElementById('btn-journal-save').textContent = t('updateJournalBtn');
     document.getElementById('app-main').scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function cancelEditJournal() {
     state.editingJournalId = null;
-    document.getElementById('journal-editor-title').textContent = '记录今日';
+    document.getElementById('journal-editor-title').textContent = t('journalEditorTitle');
     document.getElementById('btn-journal-cancel-edit').classList.add('hidden');
     document.getElementById('journal-title-input').value = '';
     document.getElementById('journal-content-input').value = '';
-    document.getElementById('journal-word-count').textContent = '0 字';
-    document.getElementById('btn-journal-save').textContent = '保存日记';
+    document.getElementById('journal-word-count').textContent = t('wordCountUnit', { count: 0 });
+    document.getElementById('btn-journal-save').textContent = t('saveJournalBtn');
   }
 
   function deleteJournal(id) {
-    if (!confirm('确认删除这篇日记？')) return;
+    if (!confirm(t('confirmDeleteJournal'))) return;
     state.journals = state.journals.filter((j) => j.id !== id);
     if (state.editingJournalId === id) cancelEditJournal();
     saveJournals();
     renderJournalDayList();
-    showToast('日记已删除');
+    showToast(t('toastJournalDeleted'));
   }
 
   // ==================== Summary Engine (Daily / Weekly / Monthly) ====================
@@ -830,7 +908,7 @@
         endStr,
         daysCount: 7,
         monday,
-        title: `${iso.year}年第${iso.week}周`,
+        title: I18N.formatWeekTitle(state.lang, iso.year, iso.week),
         sub: `${fmtShort(monday)} - ${fmtShort(sunday)}`
       };
     }
@@ -846,7 +924,7 @@
       daysCount: last.getDate(),
       year,
       month,
-      title: `${year}年${month + 1}月`,
+      title: I18N.formatMonthTitle(state.lang, year, month + 1),
       sub: `${toLocalDateStr(first)} ~ ${toLocalDateStr(last)}`
     };
   }
@@ -878,9 +956,9 @@
     const totalJournalWords = journals.reduce((sum, j) => sum + countWords(j.content), 0);
 
     document.getElementById('stat-total-time').textContent = formatDuration(totalMinutes);
-    document.getElementById('stat-total-minutes').textContent = `共 ${totalMinutes} 分钟`;
+    document.getElementById('stat-total-minutes').textContent = t('statTotalMinutes', { min: totalMinutes });
     document.getElementById('stat-session-count').textContent = String(sessionCount);
-    document.getElementById('stat-avg-session').textContent = `单次均 ${formatDuration(avgSession)}`;
+    document.getElementById('stat-avg-session').textContent = t('statAvgSession', { dur: formatDuration(avgSession) });
 
     const thirdLabel = document.getElementById('stat-third-label');
     const thirdValue = document.getElementById('stat-third-value');
@@ -889,18 +967,18 @@
     if (state.summaryPeriod === 'daily') {
       const longest = sessions.reduce((max, s) => Math.max(max, s.duration), 0);
       const uniqueTags = new Set(sessions.map((s) => s.tag)).size;
-      thirdLabel.textContent = '最长单次';
+      thirdLabel.textContent = t('statLongestSession');
       thirdValue.textContent = formatDuration(longest);
-      thirdSub.textContent = `涉及 ${uniqueTags} 个标签`;
+      thirdSub.textContent = t('statUniqueTags', { count: uniqueTags });
     } else {
       const dailyAvg = Math.round(totalMinutes / range.daysCount);
-      thirdLabel.textContent = '专注天数';
+      thirdLabel.textContent = t('statActiveDays');
       thirdValue.textContent = `${activeFocusDays}/${range.daysCount}`;
-      thirdSub.textContent = `日均 ${formatDuration(dailyAvg)}`;
+      thirdSub.textContent = t('statDailyAvg', { dur: formatDuration(dailyAvg) });
     }
 
-    document.getElementById('stat-journal-count').textContent = `${journals.length} 篇`;
-    document.getElementById('stat-journal-words').textContent = `共 ${totalJournalWords} 字`;
+    document.getElementById('stat-journal-count').textContent = t('entryCountUnit', { count: journals.length });
+    document.getElementById('stat-journal-words').textContent = t('statJournalWords', { count: totalJournalWords });
 
     // 2. Category Breakdown
     renderCategoryBars(sessions, totalMinutes);
@@ -918,7 +996,7 @@
   function renderCategoryBars(sessions, totalMinutes) {
     const container = document.getElementById('summary-category-bars');
     if (sessions.length === 0) {
-      container.innerHTML = '<div class="empty-box">本周期暂无专注数据</div>';
+      container.innerHTML = `<div class="empty-box">${escapeHtml(t('emptyPeriodFocusData'))}</div>`;
       return;
     }
 
@@ -934,7 +1012,7 @@
         return `
           <div class="cat-bar-item">
             <div class="cat-bar-head">
-              <span>#${escapeHtml(tag)}</span>
+              <span>#${escapeHtml(displayTag(tag))}</span>
               <span class="mono-num">${formatDuration(mins)} (${pct}%)</span>
             </div>
             <div class="cat-bar-track">
@@ -952,14 +1030,14 @@
     const bodyEl = document.getElementById('summary-chart-body');
 
     if (state.summaryPeriod === 'daily') {
-      titleEl.textContent = '24小时专注分布';
-      legendEl.textContent = '■ 有专注';
+      titleEl.textContent = t('chartDailyTitle');
+      legendEl.textContent = t('chartDailyLegend');
       const hourMinutes = new Array(24).fill(0);
       sessions.forEach((s) => {
         const [h, m] = s.startTime.split(':').map(Number);
         let rem = s.duration;
         let curHour = h;
-        let firstHourAvail = 60 - m;
+        const firstHourAvail = 60 - m;
         while (rem > 0 && curHour < 24) {
           const take = Math.min(rem, curHour === h ? firstHourAvail : 60);
           hourMinutes[curHour] += take;
@@ -985,8 +1063,9 @@
     }
 
     if (state.summaryPeriod === 'weekly') {
-      titleEl.textContent = '本周每日专注柱状图';
-      legendEl.textContent = '● 当日有日记';
+      titleEl.textContent = t('chartWeeklyTitle');
+      legendEl.textContent = t('chartWeeklyLegend');
+      const shortNames = t('weekdaysShort');
       const days = [];
       for (let i = 0; i < 7; i++) {
         const d = new Date(range.monday.getFullYear(), range.monday.getMonth(), range.monday.getDate() + i);
@@ -995,7 +1074,7 @@
         const hasJournal = journals.some((j) => j.date === dStr);
         days.push({
           dStr,
-          label: WEEKDAYS_SHORT[d.getDay()],
+          label: shortNames[d.getDay()],
           mins,
           hasJournal
         });
@@ -1009,12 +1088,12 @@
               const pct = Math.round((d.mins / maxMin) * 100);
               const zeroCls = d.mins === 0 ? 'zero' : '';
               return `
-                <div class="week-bar-col" data-jump-day="${d.dStr}" title="点击查看 ${d.dStr} 每日总结">
+                <div class="week-bar-col" data-jump-day="${d.dStr}" title="${escapeHtml(t('chartWeeklyBarTip', { date: d.dStr }))}">
                   <span class="week-bar-val mono-num">${d.mins > 0 ? d.mins : ''}</span>
                   <div class="week-bar-track">
                     <div class="week-bar-fill ${zeroCls}" style="height: ${Math.max(2, pct)}%"></div>
                   </div>
-                  <span class="week-bar-day">${d.label}</span>
+                  <span class="week-bar-day">${escapeHtml(d.label)}</span>
                   <span class="week-bar-dot">${d.hasJournal ? '●' : ''}</span>
                 </div>
               `;
@@ -1035,10 +1114,10 @@
     }
 
     // Monthly calendar heatmap
-    titleEl.textContent = '本月专注与日记热力日历';
-    legendEl.textContent = '点击日期查看当天';
+    titleEl.textContent = t('chartMonthlyTitle');
+    legendEl.textContent = t('chartMonthlyLegend');
     const firstDay = new Date(range.year, range.month, 1);
-    const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Mon = 0 .. Sun = 6
+    const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
     const todayStr = toLocalDateStr(new Date());
 
     const dayMinutesMap = {};
@@ -1062,29 +1141,36 @@
       else if (mins > 0) heatCls = 'heat-1';
 
       const todayCls = dStr === todayStr ? 'today-ring' : '';
+      const tip = t('heatmapDayTip', {
+        date: dStr,
+        min: mins,
+        journal: hasJ ? t('heatmapHasJournal') : ''
+      });
       cellsHtml += `
-        <div class="cal-day-cell ${heatCls} ${todayCls}" data-jump-day="${dStr}" title="${dStr}: 专注 ${mins}m${hasJ ? ' · 有日记' : ''}">
+        <div class="cal-day-cell ${heatCls} ${todayCls}" data-jump-day="${dStr}" title="${escapeHtml(tip)}">
           <span class="mono-num">${dayNum}</span>
           <span class="cal-journal-dot">${hasJ ? '•' : '&nbsp;'}</span>
         </div>
       `;
     }
 
+    const calHeadersHtml = t('calHeaders')
+      .map((h) => `<span>${escapeHtml(h)}</span>`)
+      .join('');
+
     bodyEl.innerHTML = `
-      <div class="month-cal-header">
-        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
-      </div>
+      <div class="month-cal-header">${calHeadersHtml}</div>
       <div class="month-cal-grid">${cellsHtml}</div>
       <div class="heatmap-legend">
-        <span>• 代表当日写了日记</span>
+        <span>${escapeHtml(t('heatmapDotNote'))}</span>
         <span class="legend-swatches">
-          少
+          ${escapeHtml(t('heatmapLess'))}
           <span class="swatch" style="background: var(--bg)"></span>
           <span class="swatch" style="background: var(--heat-1)"></span>
           <span class="swatch" style="background: var(--heat-2)"></span>
           <span class="swatch" style="background: var(--heat-3)"></span>
           <span class="swatch" style="background: var(--heat-4)"></span>
-          多
+          ${escapeHtml(t('heatmapMore'))}
         </span>
       </div>
     `;
@@ -1102,7 +1188,7 @@
   function renderSummaryFocusList(sessions) {
     const container = document.getElementById('summary-focus-list');
     if (sessions.length === 0) {
-      container.innerHTML = '<div class="empty-box">本周期暂无专注事项记录</div>';
+      container.innerHTML = `<div class="empty-box">${escapeHtml(t('emptyPeriodFocus'))}</div>`;
       return;
     }
 
@@ -1122,7 +1208,7 @@
           <div class="summary-row">
             <div class="summary-row-left">
               <div class="summary-row-title">${escapeHtml(r.title)}</div>
-              <div class="summary-row-sub">#${escapeHtml(r.tag)} · 完成 ${r.count} 次</div>
+              <div class="summary-row-sub">${escapeHtml(t('groupedCountMeta', { tag: displayTag(r.tag), count: r.count }))}</div>
             </div>
             <div class="summary-row-val mono-num">${formatDuration(r.total)}</div>
           </div>
@@ -1141,7 +1227,7 @@
           <div class="summary-row">
             <div class="summary-row-left">
               <div class="summary-row-title">${escapeHtml(s.title)}</div>
-              <div class="summary-row-sub mono-num">${datePrefix}${escapeHtml(s.startTime)}-${end} · #${escapeHtml(s.tag)}${noteStr}</div>
+              <div class="summary-row-sub mono-num">${datePrefix}${escapeHtml(s.startTime)}-${end} · #${escapeHtml(displayTag(s.tag))}${noteStr}</div>
             </div>
             <div class="summary-row-val mono-num">${formatDuration(s.duration)}</div>
           </div>
@@ -1152,26 +1238,25 @@
 
   function renderSummaryJournalList(journals) {
     const container = document.getElementById('summary-journal-list');
-    document.getElementById('summary-journal-meta').textContent = `${journals.length} 篇`;
+    document.getElementById('summary-journal-meta').textContent = t('entryCountUnit', { count: journals.length });
 
     if (journals.length === 0) {
-      container.innerHTML = '<div class="empty-box">本周期暂无日记</div>';
+      container.innerHTML = `<div class="empty-box">${escapeHtml(t('emptyPeriodJournal'))}</div>`;
       return;
     }
 
     container.innerHTML = journals
       .map((j) => {
-        const moodObj = MOODS.find((m) => m.id === j.mood) || MOODS[3];
         const titleHtml = j.title ? `<div class="journal-title">${escapeHtml(j.title)}</div>` : '';
         return `
           <div class="journal-card">
             <div class="journal-card-head">
               <div class="journal-meta-left mono-num">
-                <span>${formatDisplayDate(j.date)} ${getWeekdayLabel(j.date)}</span>
+                <span>${formatDisplayDate(j.date)} ${escapeHtml(getWeekdayLabel(j.date))}</span>
                 <span>${escapeHtml(j.time)}</span>
-                <span>${moodObj.label}</span>
+                <span>${escapeHtml(getMoodLabel(j.mood))}</span>
               </div>
-              <span class="mono-num muted-text">${countWords(j.content)} 字</span>
+              <span class="mono-num muted-text">${escapeHtml(t('wordCountUnit', { count: countWords(j.content) }))}</span>
             </div>
             ${titleHtml}
             <div class="journal-body">${escapeHtml(j.content)}</div>
@@ -1192,20 +1277,31 @@
     const totalMinutes = sessions.reduce((sum, s) => sum + s.duration, 0);
     const totalWords = journals.reduce((sum, j) => sum + countWords(j.content), 0);
     const periodName =
-      state.summaryPeriod === 'daily' ? '每日总结' : state.summaryPeriod === 'weekly' ? '每周总结' : '每月总结';
+      state.summaryPeriod === 'daily'
+        ? t('periodDaily')
+        : state.summaryPeriod === 'weekly'
+          ? t('periodWeekly')
+          : t('periodMonthly');
 
     const lines = [];
-    lines.push(`# MONO ${periodName} · ${range.title}`);
-    if (range.sub !== range.title) lines.push(`周期：${range.sub}`);
+    lines.push(t('mdHeader', { period: periodName, title: range.title }));
+    if (range.sub !== range.title) lines.push(t('mdPeriodLine', { sub: range.sub }));
     lines.push('');
-    lines.push('## 一、数据统计');
-    lines.push(`- 总专注时长：${formatDuration(totalMinutes)}（共 ${totalMinutes} 分钟）`);
-    lines.push(`- 专注次数：${sessions.length} 次`);
+    lines.push(t('mdSec1'));
+    lines.push(t('mdTotalTime', { dur: formatDuration(totalMinutes), min: totalMinutes }));
+    lines.push(t('mdSessionCount', { count: sessions.length }));
     if (state.summaryPeriod !== 'daily') {
       const activeDays = new Set(sessions.map((s) => s.date)).size;
-      lines.push(`- 专注天数：${activeDays}/${range.daysCount} 天（日均 ${formatDuration(Math.round(totalMinutes / range.daysCount))}）`);
+      const dailyAvg = Math.round(totalMinutes / range.daysCount);
+      lines.push(
+        t('mdActiveDays', {
+          active: activeDays,
+          total: range.daysCount,
+          avg: formatDuration(dailyAvg)
+        })
+      );
     }
-    lines.push(`- 日记篇数：${journals.length} 篇（共 ${totalWords} 字）`);
+    lines.push(t('mdJournalCount', { count: journals.length, words: totalWords }));
 
     const catMap = {};
     sessions.forEach((s) => {
@@ -1214,34 +1310,33 @@
     const catEntries = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
     if (catEntries.length > 0) {
       lines.push('');
-      lines.push('## 二、分类占比');
+      lines.push(t('mdSec2'));
       catEntries.forEach(([tag, mins]) => {
         const pct = totalMinutes > 0 ? Math.round((mins / totalMinutes) * 100) : 0;
-        lines.push(`- #${tag}：${formatDuration(mins)} (${pct}%)`);
+        lines.push(`- #${displayTag(tag)}：${formatDuration(mins)} (${pct}%)`);
       });
     }
 
     lines.push('');
-    lines.push('## 三、做过的事（专注清单）');
+    lines.push(t('mdSec3'));
     if (sessions.length === 0) {
-      lines.push('（无记录）');
+      lines.push(t('mdEmptyFocus'));
     } else {
       sessions.forEach((s) => {
         const end = addMinutesToHHMM(s.startTime, s.duration);
         const noteStr = s.note ? ` — ${s.note}` : '';
-        lines.push(`- [${s.date} ${s.startTime}-${end}] ${s.title} (#${s.tag}) · ${formatDuration(s.duration)}${noteStr}`);
+        lines.push(`- [${s.date} ${s.startTime}-${end}] ${s.title} (#${displayTag(s.tag)}) · ${formatDuration(s.duration)}${noteStr}`);
       });
     }
 
     lines.push('');
-    lines.push('## 四、日记汇总');
+    lines.push(t('mdSec4'));
     if (journals.length === 0) {
-      lines.push('（无日记）');
+      lines.push(t('mdEmptyJournal'));
     } else {
       journals.forEach((j) => {
-        const moodObj = MOODS.find((m) => m.id === j.mood) || MOODS[3];
         const titleStr = j.title ? `「${j.title}」` : '';
-        lines.push(`### ${j.date} ${j.time} ${moodObj.label} ${titleStr}`);
+        lines.push(`### ${j.date} ${j.time} ${getMoodLabel(j.mood)} ${titleStr}`);
         lines.push(j.content);
         lines.push('');
       });
@@ -1250,12 +1345,25 @@
     return lines.join('\n');
   }
 
-  // ==================== Data Backup Modal ====================
-  function openDataModal() {
+  // ==================== Data Backup & Language Modals ====================
+  function updateDataModalStats() {
     const totalFocusMins = state.sessions.reduce((sum, s) => sum + s.duration, 0);
-    document.getElementById('modal-db-stats').textContent =
-      `当前已保存：${state.sessions.length} 条专注（累计 ${formatDuration(totalFocusMins)}） · ${state.journals.length} 篇日记`;
+    document.getElementById('modal-db-stats').textContent = t('modalDbStats', {
+      sessions: state.sessions.length,
+      dur: formatDuration(totalFocusMins),
+      journals: state.journals.length
+    });
+  }
+
+  function openDataModal() {
+    updateDataModalStats();
+    renderLanguageSelectors();
     document.getElementById('data-modal').classList.remove('hidden');
+  }
+
+  function openLangModal() {
+    renderLanguageSelectors();
+    document.getElementById('lang-modal').classList.remove('hidden');
   }
 
   function exportJsonBackup() {
@@ -1279,7 +1387,7 @@
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('JSON 备份已导出');
+    showToast(t('toastJsonExported'));
   }
 
   function importJsonBackup(file) {
@@ -1288,7 +1396,7 @@
       try {
         const data = JSON.parse(String(reader.result));
         if (!Array.isArray(data.sessions) || !Array.isArray(data.journals)) {
-          showToast('备份文件格式无效');
+          showToast(t('toastInvalidBackup'));
           return;
         }
         state.sessions = data.sessions;
@@ -1301,9 +1409,9 @@
         saveJournals();
         document.getElementById('data-modal').classList.add('hidden');
         switchTab(state.activeTab);
-        showToast('备份数据已恢复');
+        showToast(t('toastBackupRestored'));
       } catch (e) {
-        showToast('解析 JSON 失败');
+        showToast(t('toastJsonParseFail'));
       }
     };
     reader.readAsText(file);
@@ -1314,6 +1422,12 @@
     // Bottom Navigation
     document.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Language Modal Trigger
+    document.getElementById('btn-lang').addEventListener('click', openLangModal);
+    document.getElementById('btn-close-lang-modal').addEventListener('click', () => {
+      document.getElementById('lang-modal').classList.add('hidden');
     });
 
     // Theme Toggle
@@ -1363,7 +1477,7 @@
     document.querySelectorAll('[data-timer-kind]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (state.timer.status !== 'idle') {
-          showToast('请先重置当前计时器再切换模式');
+          showToast(t('toastResetFirst'));
           return;
         }
         state.timer.kind = btn.dataset.timerKind;
@@ -1380,7 +1494,7 @@
     document.querySelectorAll('#countdown-presets [data-minutes]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (state.timer.status !== 'idle') {
-          showToast('计时进行中，请先重置');
+          showToast(t('toastRunningReset'));
           return;
         }
         state.timer.targetMinutes = parseInt(btn.dataset.minutes, 10);
@@ -1393,7 +1507,7 @@
 
     document.getElementById('btn-custom-minutes').addEventListener('click', () => {
       if (state.timer.status !== 'idle') {
-        showToast('计时进行中，请先重置');
+        showToast(t('toastRunningReset'));
         return;
       }
       document.getElementById('custom-minute-box').classList.toggle('hidden');
@@ -1402,7 +1516,7 @@
     document.getElementById('btn-apply-custom-minutes').addEventListener('click', () => {
       const val = parseInt(document.getElementById('custom-minutes-input').value, 10);
       if (!val || val < 1 || val > 600) {
-        showToast('请输入 1 - 600 分钟');
+        showToast(t('toastInvalidCustomMin'));
         return;
       }
       state.timer.targetMinutes = val;
@@ -1418,7 +1532,7 @@
     document.getElementById('btn-timer-finish').addEventListener('click', () => completeTimerSession(false));
     document.getElementById('btn-timer-reset').addEventListener('click', () => {
       resetTimer();
-      showToast('计时器已重置');
+      showToast(t('toastTimerReset'));
     });
 
     // Manual Entry Controls
@@ -1445,7 +1559,7 @@
     document.getElementById('btn-confirm-new-tag').addEventListener('click', () => {
       const val = document.getElementById('new-tag-input').value.trim().replace(/^#/, '');
       if (!val) {
-        showToast('请输入标签名称');
+        showToast(t('toastEnterTag'));
         return;
       }
       if (!state.tags.includes(val)) {
@@ -1456,12 +1570,14 @@
       else state.manualSelectedTag = val;
       renderTagSelectors();
       document.getElementById('tag-modal').classList.add('hidden');
-      showToast(`已添加标签 #${val}`);
+      showToast(t('toastTagAdded', { tag: val }));
     });
 
     // Journal Controls
     document.getElementById('journal-content-input').addEventListener('input', (e) => {
-      document.getElementById('journal-word-count').textContent = `${countWords(e.target.value)} 字`;
+      document.getElementById('journal-word-count').textContent = t('wordCountUnit', {
+        count: countWords(e.target.value)
+      });
     });
     document.getElementById('btn-journal-save').addEventListener('click', saveJournalEntry);
     document.getElementById('btn-journal-cancel-edit').addEventListener('click', cancelEditJournal);
@@ -1508,12 +1624,12 @@
       const md = buildMarkdownSummary();
       if (window.MonoAndroidBridge && window.MonoAndroidBridge.copyText) {
         window.MonoAndroidBridge.copyText(md);
-        showToast('已复制本周期 Markdown 总结');
+        showToast(t('toastSummaryCopied'));
         return;
       }
       try {
         await navigator.clipboard.writeText(md);
-        showToast('已复制本周期 Markdown 总结');
+        showToast(t('toastSummaryCopied'));
       } catch (e) {
         const ta = document.createElement('textarea');
         ta.value = md;
@@ -1521,7 +1637,7 @@
         ta.select();
         document.execCommand('copy');
         document.body.removeChild(ta);
-        showToast('已复制本周期总结文本');
+        showToast(t('toastSummaryCopiedPlain'));
       }
     });
 
@@ -1538,14 +1654,14 @@
       }
     });
     document.getElementById('btn-load-demo').addEventListener('click', () => {
-      if (!confirm('载入示例数据将覆盖当前本地记录，确认继续？')) return;
+      if (!confirm(t('confirmLoadDemo'))) return;
       seedDemoData();
       document.getElementById('data-modal').classList.add('hidden');
       switchTab(state.activeTab);
-      showToast('已载入示例数据');
+      showToast(t('toastDemoLoaded'));
     });
     document.getElementById('btn-clear-all').addEventListener('click', () => {
-      if (!confirm('确认清空全部专注记录和日记？此操作不可撤销。')) return;
+      if (!confirm(t('confirmClearAll'))) return;
       state.sessions = [];
       state.journals = [];
       localStorage.setItem(STORAGE_KEYS.SEEDED, '1');
@@ -1553,7 +1669,7 @@
       saveJournals();
       document.getElementById('data-modal').classList.add('hidden');
       switchTab(state.activeTab);
-      showToast('已清空所有数据');
+      showToast(t('toastAllCleared'));
     });
 
     // Keep timer display accurate when switching back from background tab
@@ -1571,8 +1687,7 @@
     updateStatusBarClock();
     setInterval(updateStatusBarClock, 15000);
     bindEvents();
-    renderFocusView();
-    renderMoodSelector();
+    applyLanguage();
 
     if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.protocol === 'https:')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -23,14 +23,15 @@
         <span class="brand-mark" aria-hidden="true">■</span>
         <div>
           <h1 class="brand-title">MONO</h1>
-          <p class="brand-sub">专注与日记</p>
+          <p class="brand-sub" data-i18n="brandSub">专注与日记</p>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="icon-btn" id="btn-theme" title="切换黑白主题" aria-label="切换黑白主题">
+        <button type="button" class="icon-btn lang-btn mono-num" id="btn-lang" data-i18n-title="btnLangTitle" data-i18n-aria="btnLangTitle" title="切换语言" aria-label="切换语言">简</button>
+        <button type="button" class="icon-btn" id="btn-theme" data-i18n-title="btnThemeTitle" data-i18n-aria="btnThemeTitle" title="切换黑白主题" aria-label="切换黑白主题">
           <span id="theme-glyph">◐</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-data-modal" title="数据备份与设置" aria-label="数据备份与设置">
+        <button type="button" class="icon-btn" id="btn-data-modal" data-i18n-title="btnDataTitle" data-i18n-aria="btnDataTitle" title="数据备份与设置" aria-label="数据备份与设置">
           ≡
         </button>
       </div>
@@ -38,34 +39,34 @@
 
     <!-- Main Scrollable Viewport -->
     <main class="app-main" id="app-main">
-      <!-- ==================== TAB 1: 专注 (FOCUS) ==================== -->
-      <section class="tab-view active" id="view-focus" aria-label="专注记录">
+      <!-- ==================== TAB 1: FOCUS ==================== -->
+      <section class="tab-view active" id="view-focus" data-i18n-aria="viewFocusAria" aria-label="专注记录">
         <!-- Date Switcher -->
         <div class="date-bar">
-          <button type="button" class="date-nav-btn" data-date-shift="-1" aria-label="前一天">←</button>
+          <button type="button" class="date-nav-btn" data-date-shift="-1" data-i18n-aria="prevDay" aria-label="前一天">←</button>
           <div class="date-center">
-            <input type="date" class="date-input-hidden" id="focus-date-picker" aria-label="选择日期" />
+            <input type="date" class="date-input-hidden" id="focus-date-picker" data-i18n-aria="pickDate" aria-label="选择日期" />
             <button type="button" class="date-display-btn" id="focus-date-display">
               <span class="mono-num" id="focus-date-text">2026.11.22</span>
               <span class="weekday-pill" id="focus-weekday-text">周日</span>
             </button>
           </div>
-          <button type="button" class="date-nav-btn" data-date-shift="1" aria-label="后一天">→</button>
-          <button type="button" class="today-btn" id="focus-today-btn">今天</button>
+          <button type="button" class="date-nav-btn" data-date-shift="1" data-i18n-aria="nextDay" aria-label="后一天">→</button>
+          <button type="button" class="today-btn" id="focus-today-btn" data-i18n="today">今天</button>
         </div>
 
         <!-- Mode Switcher: Live Timer vs Manual Entry -->
         <div class="segmented-control" role="tablist">
-          <button type="button" class="seg-btn active" data-focus-mode="timer">实时计时</button>
-          <button type="button" class="seg-btn" data-focus-mode="manual">手动补录</button>
+          <button type="button" class="seg-btn active" data-focus-mode="timer" data-i18n="modeTimer">实时计时</button>
+          <button type="button" class="seg-btn" data-focus-mode="manual" data-i18n="modeManual">手动补录</button>
         </div>
 
         <!-- Panel A: Live Timer -->
         <div class="card timer-card" id="focus-panel-timer">
           <div class="timer-top-row">
             <div class="pill-switch">
-              <button type="button" class="pill-btn active" data-timer-kind="countdown">倒计时</button>
-              <button type="button" class="pill-btn" data-timer-kind="stopwatch">正计时</button>
+              <button type="button" class="pill-btn active" data-timer-kind="countdown" data-i18n="timerCountdown">倒计时</button>
+              <button type="button" class="pill-btn" data-timer-kind="stopwatch" data-i18n="timerStopwatch">正计时</button>
             </div>
             <span class="timer-status-badge mono-num" id="timer-status-label">READY</span>
           </div>
@@ -76,14 +77,14 @@
             <button type="button" class="preset-btn active" data-minutes="25">25m</button>
             <button type="button" class="preset-btn" data-minutes="45">45m</button>
             <button type="button" class="preset-btn" data-minutes="60">60m</button>
-            <button type="button" class="preset-btn" id="btn-custom-minutes">自定义</button>
+            <button type="button" class="preset-btn" id="btn-custom-minutes" data-i18n="customBtn">自定义</button>
           </div>
 
           <div class="custom-minute-box hidden" id="custom-minute-box">
-            <label for="custom-minutes-input">时长（分钟）</label>
+            <label for="custom-minutes-input" data-i18n="customMinutesLabel">时长（分钟）</label>
             <div class="custom-minute-inputs">
               <input type="number" id="custom-minutes-input" min="1" max="600" value="30" class="mono-input mono-num" />
-              <button type="button" class="btn-outline-sm" id="btn-apply-custom-minutes">应用</button>
+              <button type="button" class="btn-outline-sm" id="btn-apply-custom-minutes" data-i18n="applyBtn">应用</button>
             </div>
           </div>
 
@@ -97,54 +98,54 @@
 
           <!-- Task & Tag -->
           <div class="form-group">
-            <label class="field-label" for="timer-task-input">专注事项</label>
-            <input type="text" id="timer-task-input" class="mono-input" placeholder="例如：阅读《设计心理学》、算法刷题..." maxlength="60" />
+            <label class="field-label" for="timer-task-input" data-i18n="focusTaskLabel">专注事项</label>
+            <input type="text" id="timer-task-input" class="mono-input" data-i18n-placeholder="timerTaskPlaceholder" placeholder="例如：阅读《设计心理学》、算法刷题..." maxlength="60" />
           </div>
 
           <div class="form-group">
             <div class="field-label-row">
-              <span class="field-label">分类标签</span>
-              <button type="button" class="text-action-btn" id="btn-add-tag-timer">+ 自定义</button>
+              <span class="field-label" data-i18n="categoryLabel">分类标签</span>
+              <button type="button" class="text-action-btn" id="btn-add-tag-timer" data-i18n="addCustomTag">+ 自定义</button>
             </div>
             <div class="tag-grid" id="timer-tag-list"></div>
           </div>
 
           <!-- Timer Action Buttons -->
           <div class="timer-actions">
-            <button type="button" class="btn-primary flex-2" id="btn-timer-start">开始专注</button>
-            <button type="button" class="btn-outline hidden flex-1" id="btn-timer-pause">暂停</button>
-            <button type="button" class="btn-primary hidden flex-1" id="btn-timer-finish">完成并记录</button>
-            <button type="button" class="btn-outline" id="btn-timer-reset" title="重置计时器">重置</button>
+            <button type="button" class="btn-primary flex-2" id="btn-timer-start" data-i18n="startFocus">开始专注</button>
+            <button type="button" class="btn-outline hidden flex-1" id="btn-timer-pause" data-i18n="pauseFocus">暂停</button>
+            <button type="button" class="btn-primary hidden flex-1" id="btn-timer-finish" data-i18n="finishFocus">完成并记录</button>
+            <button type="button" class="btn-outline" id="btn-timer-reset" data-i18n="resetBtn" data-i18n-title="resetTitle" title="重置计时器">重置</button>
           </div>
         </div>
 
         <!-- Panel B: Manual Entry -->
         <div class="card hidden" id="focus-panel-manual">
           <div class="card-header-row">
-            <h2 class="card-title" id="manual-form-title">手动补录专注</h2>
-            <button type="button" class="text-action-btn hidden" id="btn-manual-cancel-edit">取消编辑</button>
+            <h2 class="card-title" id="manual-form-title" data-i18n="manualFormTitle">手动补录专注</h2>
+            <button type="button" class="text-action-btn hidden" id="btn-manual-cancel-edit" data-i18n="cancelEdit">取消编辑</button>
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="manual-task-input">专注事项</label>
-            <input type="text" id="manual-task-input" class="mono-input" placeholder="做了什么事？" maxlength="60" />
+            <label class="field-label" for="manual-task-input" data-i18n="focusTaskLabel">专注事项</label>
+            <input type="text" id="manual-task-input" class="mono-input" data-i18n-placeholder="manualTaskPlaceholder" placeholder="做了什么事？" maxlength="60" />
           </div>
 
           <div class="form-group">
             <div class="field-label-row">
-              <span class="field-label">分类标签</span>
-              <button type="button" class="text-action-btn" id="btn-add-tag-manual">+ 自定义</button>
+              <span class="field-label" data-i18n="categoryLabel">分类标签</span>
+              <button type="button" class="text-action-btn" id="btn-add-tag-manual" data-i18n="addCustomTag">+ 自定义</button>
             </div>
             <div class="tag-grid" id="manual-tag-list"></div>
           </div>
 
           <div class="form-row-2">
             <div class="form-group">
-              <label class="field-label" for="manual-start-time">开始时间</label>
+              <label class="field-label" for="manual-start-time" data-i18n="startTimeLabel">开始时间</label>
               <input type="time" id="manual-start-time" class="mono-input mono-num" value="09:00" />
             </div>
             <div class="form-group">
-              <label class="field-label" for="manual-duration">专注时长（分钟）</label>
+              <label class="field-label" for="manual-duration" data-i18n="durationLabel">专注时长（分钟）</label>
               <input type="number" id="manual-duration" class="mono-input mono-num" min="1" max="1440" value="45" />
             </div>
           </div>
@@ -159,116 +160,116 @@
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="manual-note-input">备注（选填）</label>
-            <input type="text" id="manual-note-input" class="mono-input" placeholder="简短补充产出或进度..." maxlength="120" />
+            <label class="field-label" for="manual-note-input" data-i18n="noteLabel">备注（选填）</label>
+            <input type="text" id="manual-note-input" class="mono-input" data-i18n-placeholder="notePlaceholder" placeholder="简短补充产出或进度..." maxlength="120" />
           </div>
 
-          <button type="button" class="btn-primary full-width" id="btn-manual-save">保存专注记录</button>
+          <button type="button" class="btn-primary full-width" id="btn-manual-save" data-i18n="saveManualBtn">保存专注记录</button>
         </div>
 
         <!-- Daily Focus List -->
         <div class="section-block">
           <div class="section-header-row">
-            <h2 class="section-title">当日专注清单</h2>
+            <h2 class="section-title" data-i18n="dayFocusListTitle">当日专注清单</h2>
             <span class="mono-num section-meta" id="focus-day-summary-meta">0m · 0次</span>
           </div>
           <div class="list-container" id="focus-day-list"></div>
         </div>
       </section>
 
-      <!-- ==================== TAB 2: 日记 (JOURNAL) ==================== -->
-      <section class="tab-view" id="view-journal" aria-label="写日记">
+      <!-- ==================== TAB 2: JOURNAL ==================== -->
+      <section class="tab-view" id="view-journal" data-i18n-aria="viewJournalAria" aria-label="写日记">
         <!-- Date Switcher -->
         <div class="date-bar">
-          <button type="button" class="date-nav-btn" data-date-shift="-1" aria-label="前一天">←</button>
+          <button type="button" class="date-nav-btn" data-date-shift="-1" data-i18n-aria="prevDay" aria-label="前一天">←</button>
           <div class="date-center">
-            <input type="date" class="date-input-hidden" id="journal-date-picker" aria-label="选择日期" />
+            <input type="date" class="date-input-hidden" id="journal-date-picker" data-i18n-aria="pickDate" aria-label="选择日期" />
             <button type="button" class="date-display-btn" id="journal-date-display">
               <span class="mono-num" id="journal-date-text">2026.11.22</span>
               <span class="weekday-pill" id="journal-weekday-text">周日</span>
             </button>
           </div>
-          <button type="button" class="date-nav-btn" data-date-shift="1" aria-label="后一天">→</button>
-          <button type="button" class="today-btn" id="journal-today-btn">今天</button>
+          <button type="button" class="date-nav-btn" data-date-shift="1" data-i18n-aria="nextDay" aria-label="后一天">→</button>
+          <button type="button" class="today-btn" id="journal-today-btn" data-i18n="today">今天</button>
         </div>
 
         <!-- Journal Editor Card -->
         <div class="card">
           <div class="card-header-row">
-            <h2 class="card-title" id="journal-editor-title">记录今日</h2>
-            <button type="button" class="text-action-btn hidden" id="btn-journal-cancel-edit">取消编辑</button>
+            <h2 class="card-title" id="journal-editor-title" data-i18n="journalEditorTitle">记录今日</h2>
+            <button type="button" class="text-action-btn hidden" id="btn-journal-cancel-edit" data-i18n="cancelEdit">取消编辑</button>
           </div>
 
           <div class="form-group">
-            <span class="field-label">状态 / 天气</span>
+            <span class="field-label" data-i18n="moodLabel">状态 / 天气</span>
             <div class="mood-grid" id="journal-mood-list"></div>
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="journal-title-input">标题（选填）</label>
-            <input type="text" id="journal-title-input" class="mono-input" placeholder="给这篇日记起个简短标题..." maxlength="50" />
+            <label class="field-label" for="journal-title-input" data-i18n="journalTitleLabel">标题（选填）</label>
+            <input type="text" id="journal-title-input" class="mono-input" data-i18n-placeholder="journalTitlePlaceholder" placeholder="给这篇日记起个简短标题..." maxlength="50" />
           </div>
 
           <div class="form-group">
             <div class="field-label-row">
-              <label class="field-label" for="journal-content-input">正文</label>
+              <label class="field-label" for="journal-content-input" data-i18n="journalContentLabel">正文</label>
               <span class="mono-num muted-text" id="journal-word-count">0 字</span>
             </div>
-            <textarea id="journal-content-input" class="mono-textarea" rows="6" placeholder="写下今天做过的事、思考或片段记录..."></textarea>
+            <textarea id="journal-content-input" class="mono-textarea" rows="6" data-i18n-placeholder="journalContentPlaceholder" placeholder="写下今天做过的事、思考或片段记录..."></textarea>
           </div>
 
-          <button type="button" class="btn-primary full-width" id="btn-journal-save">保存日记</button>
+          <button type="button" class="btn-primary full-width" id="btn-journal-save" data-i18n="saveJournalBtn">保存日记</button>
         </div>
 
         <!-- Entries for Selected Date -->
         <div class="section-block">
           <div class="section-header-row">
-            <h2 class="section-title">当日日记</h2>
+            <h2 class="section-title" data-i18n="dayJournalListTitle">当日日记</h2>
             <span class="mono-num section-meta" id="journal-day-meta">0 篇</span>
           </div>
           <div class="list-container" id="journal-day-list"></div>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: 总结 (SUMMARY) ==================== -->
-      <section class="tab-view" id="view-summary" aria-label="总结与统计">
+      <!-- ==================== TAB 3: SUMMARY ==================== -->
+      <section class="tab-view" id="view-summary" data-i18n-aria="viewSummaryAria" aria-label="总结与统计">
         <!-- Segmented Period Type -->
         <div class="segmented-control" role="tablist">
-          <button type="button" class="seg-btn active" data-summary-period="daily">每日总结</button>
-          <button type="button" class="seg-btn" data-summary-period="weekly">每周总结</button>
-          <button type="button" class="seg-btn" data-summary-period="monthly">每月总结</button>
+          <button type="button" class="seg-btn active" data-summary-period="daily" data-i18n="periodDaily">每日总结</button>
+          <button type="button" class="seg-btn" data-summary-period="weekly" data-i18n="periodWeekly">每周总结</button>
+          <button type="button" class="seg-btn" data-summary-period="monthly" data-i18n="periodMonthly">每月总结</button>
         </div>
 
         <!-- Period Navigator -->
         <div class="date-bar">
-          <button type="button" class="date-nav-btn" id="summary-prev-btn" aria-label="上一周期">←</button>
+          <button type="button" class="date-nav-btn" id="summary-prev-btn" data-i18n-aria="prevPeriod" aria-label="上一周期">←</button>
           <div class="date-center">
             <div class="summary-period-label" id="summary-period-title">2026.11.22 周日</div>
             <div class="summary-period-sub mono-num" id="summary-period-sub">2026-11-22</div>
           </div>
-          <button type="button" class="date-nav-btn" id="summary-next-btn" aria-label="下一周期">→</button>
-          <button type="button" class="today-btn" id="summary-today-btn">当前</button>
+          <button type="button" class="date-nav-btn" id="summary-next-btn" data-i18n-aria="nextPeriod" aria-label="下一周期">→</button>
+          <button type="button" class="today-btn" id="summary-today-btn" data-i18n="currentPeriod">当前</button>
         </div>
 
         <!-- Stats 2x2 Grid -->
         <div class="stats-grid" id="summary-stats-grid">
           <div class="stat-card">
-            <div class="stat-label">总专注时长</div>
+            <div class="stat-label" data-i18n="statTotalTime">总专注时长</div>
             <div class="stat-value mono-num" id="stat-total-time">0m</div>
             <div class="stat-sub mono-num" id="stat-total-minutes">共 0 分钟</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">专注次数</div>
+            <div class="stat-label" data-i18n="statSessionCount">专注次数</div>
             <div class="stat-value mono-num" id="stat-session-count">0</div>
             <div class="stat-sub mono-num" id="stat-avg-session">单次均 0m</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label" id="stat-third-label">活跃天数</div>
+            <div class="stat-label" id="stat-third-label" data-i18n="statActiveDays">活跃天数</div>
             <div class="stat-value mono-num" id="stat-third-value">0</div>
             <div class="stat-sub mono-num" id="stat-third-sub">-</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">日记记录</div>
+            <div class="stat-label" data-i18n="statJournalCount">日记记录</div>
             <div class="stat-value mono-num" id="stat-journal-count">0 篇</div>
             <div class="stat-sub mono-num" id="stat-journal-words">共 0 字</div>
           </div>
@@ -277,16 +278,16 @@
         <!-- Visualization: Category Breakdown -->
         <div class="card">
           <div class="card-header-row">
-            <h2 class="card-title">分类时长分布</h2>
-            <span class="mono-num muted-text" id="summary-cat-meta">按标签统计</span>
+            <h2 class="card-title" data-i18n="catBreakdownTitle">分类时长分布</h2>
+            <span class="mono-num muted-text" id="summary-cat-meta" data-i18n="catBreakdownMeta">按标签统计</span>
           </div>
           <div id="summary-category-bars" class="category-bars"></div>
         </div>
 
-        <!-- Visualization: Period Trend (Daily 24h / Weekly 7d / Monthly Calendar Heatmap) -->
+        <!-- Visualization: Period Trend -->
         <div class="card">
           <div class="card-header-row">
-            <h2 class="card-title" id="summary-chart-title">时间分布</h2>
+            <h2 class="card-title" id="summary-chart-title" data-i18n="chartTitleDefault">时间分布</h2>
             <span class="mono-num muted-text" id="summary-chart-legend"></span>
           </div>
           <div id="summary-chart-body"></div>
@@ -295,10 +296,10 @@
         <!-- Completed Focus Matters List -->
         <div class="card">
           <div class="card-header-row">
-            <h2 class="card-title">做过的事（专注清单）</h2>
+            <h2 class="card-title" data-i18n="summaryFocusTitle">做过的事（专注清单）</h2>
             <div class="pill-switch small">
-              <button type="button" class="pill-btn active" data-focus-view="chrono">按时间</button>
-              <button type="button" class="pill-btn" data-focus-view="grouped">按事项</button>
+              <button type="button" class="pill-btn active" data-focus-view="chrono" data-i18n="viewChrono">按时间</button>
+              <button type="button" class="pill-btn" data-focus-view="grouped" data-i18n="viewGrouped">按事项</button>
             </div>
           </div>
           <div id="summary-focus-list" class="summary-list"></div>
@@ -307,7 +308,7 @@
         <!-- Compiled Journal Entries -->
         <div class="card">
           <div class="card-header-row">
-            <h2 class="card-title">日记汇总</h2>
+            <h2 class="card-title" data-i18n="summaryJournalTitle">日记汇总</h2>
             <span class="mono-num muted-text" id="summary-journal-meta">0 篇</span>
           </div>
           <div id="summary-journal-list" class="summary-journal-list"></div>
@@ -315,45 +316,60 @@
 
         <!-- Export Plain-Text Summary -->
         <div class="export-bar">
-          <button type="button" class="btn-outline full-width" id="btn-copy-summary">复制本周期纯文本总结 (Markdown)</button>
+          <button type="button" class="btn-outline full-width" id="btn-copy-summary" data-i18n="copySummaryBtn">复制本周期纯文本总结 (Markdown)</button>
         </div>
       </section>
     </main>
 
     <!-- Bottom Navigation -->
-    <nav class="bottom-nav" aria-label="主导航">
+    <nav class="bottom-nav" data-i18n-aria="navAria" aria-label="主导航">
       <button type="button" class="nav-item active" data-tab="focus">
         <span class="nav-glyph" aria-hidden="true">◷</span>
-        <span class="nav-label">专注</span>
+        <span class="nav-label" data-i18n="navFocus">专注</span>
       </button>
       <button type="button" class="nav-item" data-tab="journal">
         <span class="nav-glyph" aria-hidden="true">✎</span>
-        <span class="nav-label">日记</span>
+        <span class="nav-label" data-i18n="navJournal">日记</span>
       </button>
       <button type="button" class="nav-item" data-tab="summary">
         <span class="nav-glyph" aria-hidden="true">▤</span>
-        <span class="nav-label">总结</span>
+        <span class="nav-label" data-i18n="navSummary">总结</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Language Modal -->
+  <div class="modal-backdrop hidden" id="lang-modal" role="dialog" aria-modal="true" aria-labelledby="lang-modal-title">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <h2 class="card-title" id="lang-modal-title" data-i18n="langModalTitle">选择语言</h2>
+        <button type="button" class="icon-btn" id="btn-close-lang-modal" data-i18n-aria="closeAria" aria-label="关闭">×</button>
+      </div>
+      <div class="lang-option-list" id="lang-option-list"></div>
+    </div>
   </div>
 
   <!-- Data & Backup Modal -->
   <div class="modal-backdrop hidden" id="data-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card">
       <div class="card-header-row">
-        <h2 class="card-title" id="modal-title">数据与备份</h2>
-        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="关闭">×</button>
+        <h2 class="card-title" id="modal-title" data-i18n="dataModalTitle">数据与备份</h2>
+        <button type="button" class="icon-btn" id="btn-close-modal" data-i18n-aria="closeAria" aria-label="关闭">×</button>
       </div>
-      <p class="modal-desc">所有专注时长与日记均保存在本地浏览器（LocalStorage），不经过任何云端或 AI 模型处理。</p>
+      <p class="modal-desc" data-i18n="dataModalDesc">所有专注时长与日记均保存在本地浏览器（LocalStorage），不经过任何云端或 AI 模型处理。</p>
+      <div class="modal-lang-row">
+        <span class="field-label" data-i18n="dataLangLabel">界面语言</span>
+        <div class="pill-switch small" id="data-lang-pills"></div>
+      </div>
       <div class="modal-stats mono-num" id="modal-db-stats"></div>
       <div class="modal-actions">
-        <button type="button" class="btn-primary full-width" id="btn-export-json">导出全部数据 (JSON)</button>
+        <button type="button" class="btn-primary full-width" id="btn-export-json" data-i18n="exportJsonBtn">导出全部数据 (JSON)</button>
         <label class="btn-outline full-width file-label">
-          导入备份数据 (JSON)
+          <span data-i18n="importJsonBtn">导入备份数据 (JSON)</span>
           <input type="file" id="input-import-json" accept="application/json" class="hidden" />
         </label>
-        <button type="button" class="btn-outline full-width" id="btn-load-demo">载入示例数据（本月/本周）</button>
-        <button type="button" class="btn-outline full-width danger-text" id="btn-clear-all">清空所有记录</button>
+        <button type="button" class="btn-outline full-width" id="btn-load-demo" data-i18n="loadDemoBtn">载入示例数据（本月/本周）</button>
+        <button type="button" class="btn-outline full-width danger-text" id="btn-clear-all" data-i18n="clearAllBtn">清空所有记录</button>
       </div>
     </div>
   </div>
@@ -362,20 +378,21 @@
   <div class="modal-backdrop hidden" id="tag-modal" role="dialog" aria-modal="true" aria-labelledby="tag-modal-title">
     <div class="modal-card">
       <div class="card-header-row">
-        <h2 class="card-title" id="tag-modal-title">新增分类标签</h2>
-        <button type="button" class="icon-btn" id="btn-close-tag-modal" aria-label="关闭">×</button>
+        <h2 class="card-title" id="tag-modal-title" data-i18n="tagModalTitle">新增分类标签</h2>
+        <button type="button" class="icon-btn" id="btn-close-tag-modal" data-i18n-aria="closeAria" aria-label="关闭">×</button>
       </div>
       <div class="form-group">
-        <label class="field-label" for="new-tag-input">标签名称</label>
-        <input type="text" id="new-tag-input" class="mono-input" placeholder="如：编程、冥想、英语" maxlength="12" />
+        <label class="field-label" for="new-tag-input" data-i18n="newTagLabel">标签名称</label>
+        <input type="text" id="new-tag-input" class="mono-input" data-i18n-placeholder="newTagPlaceholder" placeholder="如：编程、冥想、英语" maxlength="12" />
       </div>
-      <button type="button" class="btn-primary full-width" id="btn-confirm-new-tag">添加标签</button>
+      <button type="button" class="btn-primary full-width" id="btn-confirm-new-tag" data-i18n="confirmNewTagBtn">添加标签</button>
     </div>
   </div>
 
   <!-- Toast Notification -->
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="./i18n.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -30,6 +30,7 @@ mkdir -p "$BUILD_DIR/gen" "$BUILD_DIR/obj" "$BUILD_DIR/res_flat" "$BUILD_DIR/dex
 mkdir -p "$APK_DIR/assets/www"
 cp "$PROJECT_ROOT/web-app/index.html" "$APK_DIR/assets/www/"
 cp "$PROJECT_ROOT/web-app/styles.css" "$APK_DIR/assets/www/"
+cp "$PROJECT_ROOT/web-app/i18n.js" "$APK_DIR/assets/www/"
 cp "$PROJECT_ROOT/web-app/app.js" "$APK_DIR/assets/www/"
 cp "$PROJECT_ROOT/web-app/manifest.json" "$APK_DIR/assets/www/"
 

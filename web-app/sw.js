@@ -1,8 +1,9 @@
-const CACHE_NAME = 'mono-focus-diary-v2';
+const CACHE_NAME = 'mono-focus-diary-v3';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './i18n.js',
   './app.js',
   './manifest.json'
 ];

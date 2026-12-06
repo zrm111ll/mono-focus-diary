@@ -33,9 +33,13 @@
      - 「日记汇总」完整按时间顺序展示该周期内的所有日记正文
    - **纯文本导出**：一键复制当前周期的 Markdown 文本总结；支持 JSON 全部数据的本地导出与导入备份。
 
+4. **多语言支持（Multi-Language）**
+   - 内置 **简体中文**、**繁體中文**、**English**、**日本語**、**한국어** 五种可选语言，首次启动自动匹配系统语言。
+   - 点击顶部语言按钮（`简` / `繁` / `EN` / `日` / `한`）或在 `≡` 设置弹窗中即时切换，全面覆盖计时、日记、日/周/月总结、原生系统弹窗与 Markdown 导出格式。
+
 ### 下载安装包（预编译 Android APK）
 
-前往 [GitHub Releases](https://github.com/zrm111ll/mono-focus-diary/releases/tag/v1.0.0) 下载 `MONO-FocusDiary.apk`（支持 **Android 8.0+ / API 26+**），纯离线本地存储，无需任何云端账号。
+前往 [GitHub Releases](https://github.com/zrm111ll/mono-focus-diary/releases/latest) 下载最新 `MONO-FocusDiary.apk`（支持 **Android 8.0+ / API 26+**），纯离线本地存储，无需任何云端账号。
 
 ### 目录结构
 
@@ -44,6 +48,7 @@
 ├── web-app/                  # 离线优先的 Monochrome 移动 Web / PWA 应用（可直接在手机/浏览器运行）
 │   ├── index.html
 │   ├── styles.css
+│   ├── i18n.js               # 多语言词典（简体中文 / 繁體中文 / English / 日本語 / 한국어）
 │   ├── app.js
 │   ├── manifest.json
 │   └── sw.js
@@ -117,9 +122,13 @@ A minimalist monochrome focus timer and local diary application. **Strictly zero
      - **Full Journal Archive** displaying all entries for the selected period in chronological order
    - **Plain-Text & Backup Export**: One-tap Markdown summary copy and full local JSON export/import backup.
 
+4. **Multi-Language Support**
+   - Built-in support for **简体中文**, **繁體中文**, **English**, **日本語**, and **한국어**, auto-detecting the device language on first launch.
+   - Switch anytime via the header language button (`简` / `繁` / `EN` / `日` / `한`) or inside the `≡` Data & Backup modal—covering all UI views, native Android dialogs, and Markdown export headings.
+
 ### Download Prebuilt APK
 
-Download `MONO-FocusDiary.apk` from [GitHub Releases](https://github.com/zrm111ll/mono-focus-diary/releases/tag/v1.0.0) (requires **Android 8.0+ / API 26+**). Completely offline with zero cloud accounts.
+Download the latest `MONO-FocusDiary.apk` from [GitHub Releases](https://github.com/zrm111ll/mono-focus-diary/releases/latest) (requires **Android 8.0+ / API 26+**). Completely offline with zero cloud accounts.
 
 ### Project Structure
 
@@ -128,6 +137,7 @@ Download `MONO-FocusDiary.apk` from [GitHub Releases](https://github.com/zrm111l
 ├── web-app/                  # Offline-first Monochrome mobile Web / PWA app
 │   ├── index.html
 │   ├── styles.css
+│   ├── i18n.js               # Multi-language dictionary (zh-CN / zh-TW / en / ja / ko)
 │   ├── app.js
 │   ├── manifest.json
 │   └── sw.js

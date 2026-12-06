@@ -35,6 +35,15 @@ public class MainActivity extends Activity {
     private WebView webView;
     private ValueCallback<Uri[]> pendingFileCallback;
     private String pendingExportJson;
+    private String currentLang = "zh-CN";
+
+    private String tr(String zhCn, String zhTw, String en, String ja, String ko) {
+        if ("zh-TW".equals(currentLang)) return zhTw;
+        if ("en".equals(currentLang)) return en;
+        if ("ja".equals(currentLang)) return ja;
+        if ("ko".equals(currentLang)) return ko;
+        return zhCn;
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -89,7 +98,7 @@ public class MainActivity extends Activity {
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("MONO")
                         .setMessage(message)
-                        .setPositiveButton("确定", (dialog, which) -> result.confirm())
+                        .setPositiveButton(tr("确定", "確定", "OK", "OK", "확인"), (dialog, which) -> result.confirm())
                         .setOnCancelListener(dialog -> result.cancel())
                         .show();
                 return true;
@@ -100,8 +109,8 @@ public class MainActivity extends Activity {
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("MONO")
                         .setMessage(message)
-                        .setPositiveButton("确认", (dialog, which) -> result.confirm())
-                        .setNegativeButton("取消", (dialog, which) -> result.cancel())
+                        .setPositiveButton(tr("确认", "確認", "Confirm", "確認", "확인"), (dialog, which) -> result.confirm())
+                        .setNegativeButton(tr("取消", "取消", "Cancel", "キャンセル", "취소"), (dialog, which) -> result.cancel())
                         .setOnCancelListener(dialog -> result.cancel())
                         .show();
                 return true;
@@ -117,8 +126,8 @@ public class MainActivity extends Activity {
                         .setTitle("MONO")
                         .setMessage(message)
                         .setView(input)
-                        .setPositiveButton("确定", (dialog, which) -> result.confirm(input.getText().toString()))
-                        .setNegativeButton("取消", (dialog, which) -> result.cancel())
+                        .setPositiveButton(tr("确定", "確定", "OK", "OK", "확인"), (dialog, which) -> result.confirm(input.getText().toString()))
+                        .setNegativeButton(tr("取消", "取消", "Cancel", "キャンセル", "취소"), (dialog, which) -> result.cancel())
                         .setOnCancelListener(dialog -> result.cancel())
                         .show();
                 return true;
@@ -135,10 +144,10 @@ public class MainActivity extends Activity {
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
                 intent.setType("*/*");
                 try {
-                    startActivityForResult(Intent.createChooser(intent, "选择 JSON 备份文件"), REQ_IMPORT_FILE);
+                    startActivityForResult(Intent.createChooser(intent, tr("选择 JSON 备份文件", "選擇 JSON 備份檔案", "Select JSON Backup", "JSONバックアップを選択", "JSON 백업 파일 선택")), REQ_IMPORT_FILE);
                 } catch (Exception e) {
                     pendingFileCallback = null;
-                    Toast.makeText(MainActivity.this, "无法打开文件选择器", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, tr("无法打开文件选择器", "無法開啟檔案選擇器", "Cannot open file picker", "ファイル選択を開けません", "파일 선택기를 열 수 없습니다"), Toast.LENGTH_SHORT).show();
                     return false;
                 }
                 return true;
@@ -171,10 +180,10 @@ public class MainActivity extends Activity {
                     if (os != null) {
                         os.write(pendingExportJson.getBytes(StandardCharsets.UTF_8));
                         os.flush();
-                        Toast.makeText(this, "备份文件已保存", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, tr("备份文件已保存", "備份檔案已儲存", "Backup saved", "バックアップを保存しました", "백업 파일이 저장되었습니다"), Toast.LENGTH_SHORT).show();
                     }
                 } catch (Exception e) {
-                    Toast.makeText(this, "保存失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, tr("保存失败：", "儲存失敗：", "Save failed: ", "保存に失敗：", "저장 실패: ") + e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             }
             pendingExportJson = null;
@@ -221,9 +230,16 @@ public class MainActivity extends Activity {
                     startActivityForResult(intent, REQ_EXPORT_FILE);
                 } catch (Exception e) {
                     pendingExportJson = null;
-                    Toast.makeText(MainActivity.this, "无法启动文件保存", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, tr("无法启动文件保存", "無法啟動檔案儲存", "Cannot start file save", "ファイル保存を開始できません", "파일 저장을 시작할 수 없습니다"), Toast.LENGTH_SHORT).show();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public void setLanguage(final String lang) {
+            if (lang != null && !lang.isEmpty()) {
+                currentLang = lang;
+            }
         }
 
         @JavascriptInterface
